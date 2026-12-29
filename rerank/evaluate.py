@@ -39,10 +39,8 @@ class evaluation():
     def eval(self, topk):
         mrr = 0
         count = 0
-        no_judged = 0
         for qid in self.results:
             if qid not in self.qrels:
-                no_judged += 1
                 continue
             res = self.results[qid]
             ar = 0
@@ -58,7 +56,10 @@ class evaluation():
             mrr += ar
             if ar > 0:
                 count += 1
-        tot = len(self.results) - no_judged
+        # A judged query with no retrieved passages contributes zero.
+        tot = len(self.qrels)
+        if not tot:
+            return 0.0, 0.0
         return mrr / tot, float(count) / tot
 
 if __name__ == "__main__":
